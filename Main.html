@@ -1,0 +1,1288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Substitution Method — Interactive Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #111118;
+    --border: #1e1e2e;
+    --accent: #00ffa3;
+    --accent2: #ff6b6b;
+    --accent3: #ffd93d;
+    --accent4: #6bcbff;
+    --text: #e8e8f0;
+    --muted: #5a5a7a;
+    --easy: #00ffa3;
+    --medium: #ffd93d;
+    --hard: #ff6b6b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,163,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,163,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Progress bar */
+  .progress-container {
+    background: var(--border);
+    border-radius: 2px;
+    height: 3px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent4));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* Problem list */
+  .problem-list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 40px;
+  }
+
+  .prob-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 4px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .prob-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  .prob-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,255,163,0.06);
+  }
+
+  .prob-btn.done {
+    border-color: var(--muted);
+    color: var(--muted);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .prob-btn .num { font-size: 16px; font-weight: 700; color: inherit; }
+  .prob-btn .diff {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .prob-btn.easy .diff { color: var(--easy); }
+  .prob-btn.medium .diff { color: var(--medium); }
+  .prob-btn.hard .diff { color: var(--hard); }
+
+  /* Main card */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .card-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .problem-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .problem-recurrence {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(18px, 3vw, 26px);
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .diff-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .diff-badge.easy { background: rgba(0,255,163,0.1); color: var(--easy); border: 1px solid rgba(0,255,163,0.2); }
+  .diff-badge.medium { background: rgba(255,217,61,0.1); color: var(--medium); border: 1px solid rgba(255,217,61,0.2); }
+  .diff-badge.hard { background: rgba(255,107,107,0.1); color: var(--hard); border: 1px solid rgba(255,107,107,0.2); }
+
+  /* Steps */
+  .steps-container { padding: 28px; }
+
+  .step {
+    display: none;
+    animation: fadeSlideIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .step.visible { display: block; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .step h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .step p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #b0b0c8;
+    margin-bottom: 16px;
+  }
+
+  /* Math block */
+  .math-block {
+    background: #0d0d15;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 2;
+    margin: 16px 0;
+    color: var(--text);
+  }
+
+  .math-block .eq-line {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 2px 0;
+  }
+
+  .math-block .label {
+    color: var(--muted);
+    font-size: 11px;
+    min-width: 70px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .math-block .expr { color: var(--text); }
+  .math-block .highlight { color: var(--accent); font-weight: 700; }
+  .math-block .sub { color: var(--accent3); }
+  .math-block .red { color: var(--accent2); }
+  .math-block .blue { color: var(--accent4); }
+
+  /* Info box */
+  .info-box {
+    background: rgba(0,255,163,0.05);
+    border: 1px solid rgba(0,255,163,0.15);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #b0b0c8;
+    margin: 16px 0;
+  }
+
+  .info-box .icon { color: var(--accent); margin-right: 6px; }
+
+  .warn-box {
+    background: rgba(255,217,61,0.05);
+    border: 1px solid rgba(255,217,61,0.15);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #b0b0c8;
+    margin: 16px 0;
+  }
+
+  .result-box {
+    background: rgba(0,255,163,0.08);
+    border: 1px solid rgba(0,255,163,0.3);
+    border-radius: 10px;
+    padding: 20px 24px;
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  .result-box .result-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-box .result-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* Step counter */
+  .step-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  /* Step dots */
+  .step-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 20px 0;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .dot.active { background: var(--accent); transform: scale(1.3); }
+  .dot.done { background: var(--muted); }
+
+  /* Nav buttons */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0f;
+  }
+  .btn-primary:hover { background: #00e090; transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  .btn-next-prob {
+    background: linear-gradient(135deg, var(--accent4), var(--accent));
+    color: #0a0a0f;
+  }
+  .btn-next-prob:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* Algo info */
+  .algo-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* Summary screen */
+  .summary {
+    display: none;
+    text-align: center;
+    padding: 60px 28px;
+  }
+
+  .summary.visible { display: block; }
+
+  .summary h2 {
+    font-size: 36px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .summary-item {
+    background: #0d0d15;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .summary-item .s-rec { color: var(--muted); margin-bottom: 4px; }
+  .summary-item .s-ans { color: var(--accent); font-size: 15px; font-weight: 700; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-tag">Algorithm Analysis</div>
+    <h1>Substitution Method</h1>
+    <div class="subtitle">// interactive walkthrough — 10 problems</div>
+  </header>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="problem-list" id="problemList"></div>
+
+  <div class="card" id="mainCard">
+    <div class="card-header">
+      <div>
+        <div class="problem-title" id="probTitle"></div>
+        <div class="problem-recurrence" id="probRecurrence"></div>
+      </div>
+      <div>
+        <span class="diff-badge" id="diffBadge"></span>
+      </div>
+    </div>
+    <div class="steps-container">
+      <div class="step-counter" id="stepCounter"></div>
+      <div id="stepsArea"></div>
+      <div class="step-dots" id="stepDots"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" id="prevBtn" onclick="prevStep()">← Back</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">Next Step →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="summaryCard" style="display:none">
+    <div class="summary visible">
+      <h2>🎉 All Done!</h2>
+      <p style="color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:13px; margin-bottom:8px;">You've worked through all 10 recurrence relations.</p>
+      <p style="color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:13px;">Here's a quick summary:</p>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <button class="btn btn-primary" onclick="restart()" style="margin-top:8px;">Start Over</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const problems = [
+  {
+    id: 1, diff: 'easy',
+    recurrence: 'T(n) = T(n−1) + 1',
+    algo: 'Linear scan / counting loop',
+    answer: 'Θ(n)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'What does this recurrence mean?',
+        html: `
+          <p>This recurrence arises when an algorithm does <strong>1 unit of work</strong> per call, then recurses on a problem of size <em>n−1</em>.</p>
+          <p><strong>Example algorithms:</strong> finding the max in an array, counting elements, simple linear loops.</p>
+          <div class="info-box"><span class="icon">💡</span>Each recursive call shrinks the problem by 1, so we'll get n levels of recursion.</div>
+        `
+      },
+      {
+        label: 'Step 2 — Make a Guess',
+        title: 'Guess the closed form',
+        html: `
+          <p>Let's expand a few levels to see the pattern:</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= T(n−1) + 1</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= T(n−2) + 1 + 1</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= T(n−3) + 1 + 1 + 1</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= T(1) + <span class="highlight">(n−1)</span> ones</span></div>
+          </div>
+          <p>The pattern is clear — we add 1 exactly <em>n−1</em> times.</p>
+          <div class="info-box"><span class="icon">🎯</span><strong>Guess:</strong> T(n) = O(n), specifically T(n) ≤ cn for some constant c > 0.</div>
+        `
+      },
+      {
+        label: 'Step 3 — Inductive Hypothesis',
+        title: 'Set up the induction',
+        html: `
+          <p>We want to prove: <strong>T(n) ≤ cn</strong> for all n ≥ 1.</p>
+          <p><strong>Base case:</strong> T(1) = 1 ≤ c·1 = c. ✓ (choose c ≥ 1)</p>
+          <p><strong>Inductive hypothesis:</strong> Assume T(k) ≤ ck for all k < n.</p>
+          <p>In particular, we assume <strong>T(n−1) ≤ c(n−1)</strong>.</p>
+          <div class="info-box"><span class="icon">📌</span>The key is that we assume it holds for smaller inputs, then prove it for n.</div>
+        `
+      },
+      {
+        label: 'Step 4 — Verify',
+        title: 'Substitute and simplify',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= T(n−1) + 1</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="sub">c(n−1)</span> + 1 &nbsp;&nbsp;&nbsp;← use hypothesis</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn − c + 1</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">cn</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← since c ≥ 1, so −c+1 ≤ 0 ✓</span></div>
+          </div>
+          <p>The induction goes through for any <strong>c ≥ 1</strong>.</p>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(n)</div>
+          </div>
+          <p>The algorithm runs in <strong>linear time</strong>. Each level of the recursion does O(1) work, and there are n levels, giving n total work.</p>
+          <div class="info-box"><span class="icon">✅</span>Confirmed! T(n) = O(n) and T(n) = Ω(n) (trivially, since T(n) ≥ n), so T(n) = Θ(n).</div>
+        `
+      }
+    ]
+  },
+  {
+    id: 2, diff: 'easy',
+    recurrence: 'T(n) = T(n/2) + 1',
+    algo: 'Binary search',
+    answer: 'Θ(log n)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'What does this recurrence mean?',
+        html: `
+          <p>The problem is halved each time, and we do O(1) work per step. Classic <strong>binary search</strong> behavior.</p>
+          <p>Every recursive call reduces n by half — so we ask: how many times can you halve n before reaching 1?</p>
+          <div class="info-box"><span class="icon">💡</span>That answer is log₂(n). So we guess T(n) = O(log n).</div>
+        `
+      },
+      {
+        label: 'Step 2 — Expand',
+        title: 'Expand a few levels',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= T(n/2) + 1</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= T(n/4) + 1 + 1</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= T(n/8) + 1 + 1 + 1</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= T(1) + <span class="highlight">log₂(n)</span> ones</span></div>
+          </div>
+          <p><strong>Guess:</strong> T(n) ≤ c·log(n) for some constant c > 0.</p>
+        `
+      },
+      {
+        label: 'Step 3 — Hypothesis',
+        title: 'Inductive setup',
+        html: `
+          <p><strong>Claim:</strong> T(n) ≤ c·log n</p>
+          <p><strong>Base case:</strong> T(2) = T(1) + 1 = 2 ≤ c·log(2) = c. ✓ (choose c ≥ 2)</p>
+          <p><strong>Inductive hypothesis:</strong> Assume T(n/2) ≤ c·log(n/2).</p>
+          <div class="info-box"><span class="icon">📌</span>Note: log(n/2) = log(n) − log(2) = log(n) − 1. This subtraction is the key!</div>
+        `
+      },
+      {
+        label: 'Step 4 — Verify',
+        title: 'Prove T(n) ≤ c·log n',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= T(n/2) + 1</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="sub">c·log(n/2)</span> + 1 &nbsp;← hypothesis</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">c·(log n − 1) + 1</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">c·log n − c + 1</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">c·log n</span> &nbsp;&nbsp;&nbsp;← since c ≥ 1 ✓</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(log n)</div>
+          </div>
+          <p>Each step halves the problem, giving <strong>logarithmic time</strong>. This is why binary search is so efficient — even for n = 1,000,000, it only needs ~20 steps.</p>
+        `
+      }
+    ]
+  },
+  {
+    id: 3, diff: 'easy',
+    recurrence: 'T(n) = T(n−1) + n',
+    algo: 'Insertion sort / triangle sum',
+    answer: 'Θ(n²)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'Work grows with problem size',
+        html: `
+          <p>Unlike problem 1, here we do <strong>n units of work</strong> at each level (not just 1). This recurrence describes algorithms like <strong>insertion sort</strong>, where each insertion into a sorted subarray can take O(n) comparisons.</p>
+          <div class="info-box"><span class="icon">💡</span>Total work = n + (n−1) + (n−2) + ... + 1 = arithmetic series!</div>
+        `
+      },
+      {
+        label: 'Step 2 — Expand',
+        title: 'See the arithmetic series',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= T(n−1) + n</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= T(n−2) + (n−1) + n</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= T(1) + 2 + 3 + ... + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr"><span class="highlight">n(n+1)/2</span></span></div>
+          </div>
+          <p><strong>Guess:</strong> T(n) ≤ c·n² for some constant c.</p>
+        `
+      },
+      {
+        label: 'Step 3 — Hypothesis',
+        title: 'Inductive setup',
+        html: `
+          <p><strong>Claim:</strong> T(n) ≤ c·n²</p>
+          <p><strong>Base case:</strong> T(1) = 1 ≤ c·1. ✓ (choose c ≥ 1)</p>
+          <p><strong>Inductive hypothesis:</strong> Assume T(n−1) ≤ c(n−1)².</p>
+        `
+      },
+      {
+        label: 'Step 4 — Verify',
+        title: 'Prove T(n) ≤ c·n²',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= T(n−1) + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="sub">c(n−1)²</span> + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn² − 2cn + c + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn² − (2c−1)n + c</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">cn²</span> &nbsp;&nbsp;&nbsp;← when c ≥ 1, (2c−1)n ≥ n ≥ c ✓</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(n²)</div>
+          </div>
+          <p>The sum 1 + 2 + ... + n = n(n+1)/2 = Θ(n²). This is the hallmark of <strong>quadratic algorithms</strong> like insertion sort and selection sort.</p>
+        `
+      }
+    ]
+  },
+  {
+    id: 4, diff: 'medium',
+    recurrence: 'T(n) = 2T(n/2) + 1',
+    algo: 'Full binary tree traversal',
+    answer: 'Θ(n)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'Two subproblems, constant merge',
+        html: `
+          <p>The problem splits into <strong>2 subproblems</strong> of half the size, with O(1) work to merge. Think of traversing a <strong>binary tree</strong> and doing constant work at each node.</p>
+          <div class="info-box"><span class="icon">💡</span>With 2 branches each halving the size, we get a full binary tree with O(n) total nodes.</div>
+        `
+      },
+      {
+        label: 'Step 2 — Guess',
+        title: 'First guess: O(n)',
+        html: `
+          <p>The recursion tree has log n levels, and at level k there are 2ᵏ nodes each doing O(1) work. Total work at level k = 2ᵏ.</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">Total</span><span class="expr">= Σ 2ᵏ for k=0 to log n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">2^(log n + 1) − 1 = <span class="highlight">2n − 1 = O(n)</span></span></div>
+          </div>
+          <p><strong>Guess:</strong> T(n) ≤ cn − d (we'll need the subtracted term!)</p>
+        `
+      },
+      {
+        label: 'Step 3 — Why T(n) ≤ cn fails',
+        title: 'The naive guess breaks',
+        html: `
+          <p>If we try T(n) ≤ cn naively:</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= 2T(n/2) + 1</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr">2·c(n/2) + 1 = cn + 1</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr"><span class="red">cn + 1 ≤ cn ? ← FAILS! (+1 ruins it)</span></span></div>
+          </div>
+          <div class="warn-box"><span style="color:var(--accent3)">⚠️</span> We need a tighter guess: T(n) ≤ cn − d to absorb the +1.</div>
+        `
+      },
+      {
+        label: 'Step 4 — Fix: Subtract a constant',
+        title: 'Guess T(n) ≤ cn − d',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= 2T(n/2) + 1</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr">2·<span class="sub">(c(n/2) − d)</span> + 1</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn − 2d + 1</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">cn − d</span> &nbsp;&nbsp;← need: −2d+1 ≤ −d, i.e. d ≥ 1 ✓</span></div>
+          </div>
+          <p>Choose c ≥ 2 and d = 1. The induction holds!</p>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(n)</div>
+          </div>
+          <p>Even though we branch twice, the constant-work merge means total work equals the total number of nodes in the recursion tree — which is O(n).</p>
+          <div class="info-box"><span class="icon">🔑</span>Key lesson: when a naive guess fails by a constant, subtract a lower-order term in your hypothesis!</div>
+        `
+      }
+    ]
+  },
+  {
+    id: 5, diff: 'medium',
+    recurrence: 'T(n) = 2T(n/2) + n',
+    algo: 'Merge sort',
+    answer: 'Θ(n log n)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'The classic merge sort recurrence',
+        html: `
+          <p>This is the most famous recurrence in CS! It describes <strong>merge sort</strong>: split into 2 halves, recurse on each, then merge in O(n) time.</p>
+          <div class="info-box"><span class="icon">💡</span>At every level of the recursion tree, all the merging work adds up to exactly n. With log n levels, total work = n log n.</div>
+        `
+      },
+      {
+        label: 'Step 2 — Recursion Tree',
+        title: 'Visualize level-by-level work',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">Level 0:</span><span class="expr">1 subproblem of size n → work = <span class="highlight">n</span></span></div>
+            <div class="eq-line"><span class="label">Level 1:</span><span class="expr">2 subproblems of size n/2 → work = <span class="highlight">n</span></span></div>
+            <div class="eq-line"><span class="label">Level 2:</span><span class="expr">4 subproblems of size n/4 → work = <span class="highlight">n</span></span></div>
+            <div class="eq-line"><span class="label">...</span><span class="expr"></span></div>
+            <div class="eq-line"><span class="label">Level log n:</span><span class="expr">n subproblems of size 1 → work = n</span></div>
+            <div class="eq-line"><span class="label">Total:</span><span class="expr"><span class="highlight">n × log n</span></span></div>
+          </div>
+          <p><strong>Guess:</strong> T(n) ≤ c·n·log(n)</p>
+        `
+      },
+      {
+        label: 'Step 3 — Hypothesis',
+        title: 'Set up induction',
+        html: `
+          <p><strong>Claim:</strong> T(n) ≤ c·n·log n</p>
+          <p><strong>Base case:</strong> T(2) = 2T(1) + 2 = 4 ≤ c·2·log 2 = 2c. ✓ (choose c ≥ 2)</p>
+          <p><strong>Inductive hypothesis:</strong> Assume T(n/2) ≤ c·(n/2)·log(n/2).</p>
+        `
+      },
+      {
+        label: 'Step 4 — Verify',
+        title: 'The proof (most important!)',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= 2T(n/2) + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr">2·<span class="sub">c(n/2)·log(n/2)</span> + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn·log(n/2) + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn·(log n − 1) + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn·log n − cn + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">cn·log n</span> &nbsp;← since c ≥ 1, so cn ≥ n ✓</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(n log n)</div>
+          </div>
+          <p>This is <strong>optimal for comparison-based sorting</strong>. The key insight: log(n/2) = log n − 1, which lets the −cn term absorb the +n from the merge step.</p>
+        `
+      }
+    ]
+  },
+  {
+    id: 6, diff: 'medium',
+    recurrence: 'T(n) = T(n/3) + T(2n/3) + n',
+    algo: 'Unbalanced quicksort (worst balanced case)',
+    answer: 'Θ(n log n)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'Uneven split recurrence',
+        html: `
+          <p>Unlike merge sort's even 50/50 split, here we split into <strong>n/3 and 2n/3</strong>. This models quicksort when the pivot consistently picks a 1/3 : 2/3 split.</p>
+          <div class="info-box"><span class="icon">💡</span>Even with an uneven split, as long as both parts are a constant fraction of n, we still get O(n log n) — just with a different constant.</div>
+        `
+      },
+      {
+        label: 'Step 2 — Recursion Tree',
+        title: 'Find the depth',
+        html: `
+          <p>The longer branch has size 2n/3. After k levels of taking the longer branch, size = n·(2/3)ᵏ. This reaches 1 when:</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label"></span><span class="expr">n·(2/3)ᵏ = 1  →  k = log₍₃/₂₎(n) = <span class="highlight">Θ(log n)</span></span></div>
+          </div>
+          <p>At every level, work adds up to <em>at most n</em>. With O(log n) levels: T(n) = O(n log n).</p>
+          <p><strong>Guess:</strong> T(n) ≤ c·n·log n</p>
+        `
+      },
+      {
+        label: 'Step 3 — Hypothesis',
+        title: 'Inductive setup',
+        html: `
+          <p><strong>Claim:</strong> T(n) ≤ c·n·log n</p>
+          <p><strong>Inductive hypothesis:</strong></p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label"></span><span class="expr">T(n/3) ≤ c·(n/3)·log(n/3)</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">T(2n/3) ≤ c·(2n/3)·log(2n/3)</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 4 — Verify',
+        title: 'Substitute and simplify',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">≤ c(n/3)log(n/3) + c(2n/3)log(2n/3) + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr">c(n/3)(log n) + c(2n/3)(log n) + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn·log n − <span class="sub">[c(n/3)log 3 + c(2n/3)log(3/2)]</span> + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">cn·log n</span> &nbsp;← for large enough c ✓</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(n log n)</div>
+          </div>
+          <p>Even with an <strong>unbalanced split</strong>, the result is still Θ(n log n) — same as merge sort! The logarithm base changes, but asymptotically all logs are equivalent.</p>
+          <div class="info-box"><span class="icon">✅</span>This is why quicksort with any constant-fraction split remains O(n log n).</div>
+        `
+      }
+    ]
+  },
+  {
+    id: 7, diff: 'medium',
+    recurrence: 'T(n) = 3T(n/2) + n',
+    algo: 'Karatsuba-like algorithms',
+    answer: 'Θ(n^log₂3) ≈ Θ(n^1.58)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'More subproblems than merge sort',
+        html: `
+          <p>Now we have <strong>3 subproblems</strong> of half size, plus O(n) work to combine. The 3 branches make this harder than merge sort's 2.</p>
+          <div class="info-box"><span class="icon">💡</span>This is similar to <strong>Karatsuba multiplication</strong> which uses 3 recursive multiplications instead of 4, giving better than O(n²).</div>
+        `
+      },
+      {
+        label: 'Step 2 — Count the nodes',
+        title: 'Recursion tree analysis',
+        html: `
+          <p>At level k: <strong>3ᵏ nodes</strong>, each of size n/2ᵏ, each doing n/2ᵏ work.</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">Level k work</span><span class="expr">= 3ᵏ · (n/2ᵏ) = n · <span class="highlight">(3/2)ᵏ</span></span></div>
+          </div>
+          <p>This is a <em>growing</em> geometric series — the last level dominates!</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">Last level k</span><span class="expr">= log₂ n &nbsp; → work = n·(3/2)^(log₂ n) = <span class="highlight">n^(log₂ 3)</span></span></div>
+          </div>
+          <p><strong>Guess:</strong> T(n) ≤ c·n^(log₂ 3)</p>
+        `
+      },
+      {
+        label: 'Step 3 — Key identity',
+        title: 'A useful algebraic fact',
+        html: `
+          <p>We need: <strong>3·(n/2)^α = n^α</strong> where α = log₂ 3.</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label"></span><span class="expr">3·(n/2)^α = 3·n^α / 2^α</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= n^α · (3 / 2^(log₂ 3))</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr">= n^α · (3 / 3) = <span class="highlight">n^α</span> ✓</span></div>
+          </div>
+          <p>So T(n) = 3T(n/2) means the recursion exactly produces 3·(n/2)^α = n^α at each level.</p>
+        `
+      },
+      {
+        label: 'Step 4 — Verify',
+        title: 'Prove T(n) ≤ c·n^α − dn',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= 3T(n/2) + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr">3·<span class="sub">(c(n/2)^α − d(n/2))</span> + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">c·n^α − (3d/2)n + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">c·n^α − dn</span> &nbsp;← need 3d/2 − 1 ≥ d → d ≥ 2 ✓</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(n^log₂3) ≈ Θ(n^1.585)</div>
+          </div>
+          <p>This is <strong>superlinear but subquadratic</strong> — faster than O(n²), which is why Karatsuba integer multiplication (which uses this recurrence) beats schoolbook multiplication.</p>
+        `
+      }
+    ]
+  },
+  {
+    id: 8, diff: 'hard',
+    recurrence: 'T(n) = 4T(n/2) + n',
+    algo: 'Naïve matrix-vector multiply',
+    answer: 'Θ(n²)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: '4 subproblems, linear work',
+        html: `
+          <p>We branch into <strong>4 subproblems</strong> of half size. The leaf level now dominates heavily.</p>
+          <div class="info-box"><span class="icon">💡</span>At each level, work grows by a factor of 4/2 = 2. Geometric series where last term dominates → answer is Θ(n^log₂4) = Θ(n²).</div>
+        `
+      },
+      {
+        label: 'Step 2 — Tree analysis',
+        title: 'Geometric series (growing)',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">Level k:</span><span class="expr">4ᵏ nodes, size n/2ᵏ, work = 4ᵏ·(n/2ᵏ) = n·2ᵏ</span></div>
+            <div class="eq-line"><span class="label">Last level:</span><span class="expr">k = log₂ n → work = n · 2^(log₂ n) = <span class="highlight">n²</span></span></div>
+          </div>
+          <p>This is a growing series (ratio = 2 > 1), so the last level dominates.</p>
+          <p><strong>Guess:</strong> T(n) ≤ c·n²</p>
+        `
+      },
+      {
+        label: 'Step 3 — Naive attempt fails',
+        title: 'Adjusting the hypothesis',
+        html: `
+          <p>Trying T(n) ≤ cn² directly:</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">≤ 4·c(n/2)² + n = cn² + n</span></div>
+            <div class="eq-line"><span class="label"></span><span class="expr"><span class="red">cn² + n ≤ cn² ? ← FAILS!</span></span></div>
+          </div>
+          <p>Use refined guess: T(n) ≤ cn² − dn to absorb the extra n.</p>
+        `
+      },
+      {
+        label: 'Step 4 — Verify with refined guess',
+        title: 'T(n) ≤ cn² − dn',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= 4T(n/2) + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr">4·<span class="sub">(c(n/2)² − d(n/2))</span> + n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn² − 2dn + n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">cn² − dn</span> &nbsp;← need 2d ≥ d+1 → d ≥ 1 ✓</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(n²)</div>
+          </div>
+          <p>log₂(4) = 2, giving <strong>quadratic time</strong>. This is why naive 2×2 matrix multiplication (which has this recurrence) doesn't improve over the standard O(n²) approach — you need Strassen's 7-subproblem trick!</p>
+        `
+      }
+    ]
+  },
+  {
+    id: 9, diff: 'hard',
+    recurrence: 'T(n) = T(n−1) + log n',
+    algo: 'Heap construction analysis',
+    answer: 'Θ(n log n)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'Accumulating logarithmic work',
+        html: `
+          <p>Each call adds <strong>log(n)</strong> work — not a constant anymore! This models algorithms where at each step we do a logarithmic-cost operation (e.g., inserting into a heap).</p>
+          <div class="info-box"><span class="icon">💡</span>Total work = log n + log(n−1) + ... + log 2 + log 1 = log(n!)</div>
+        `
+      },
+      {
+        label: 'Step 2 — Expand and use Stirling',
+        title: "Stirling's approximation",
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= Σᵢ₌₁ⁿ log i = log(n!)</span></div>
+          </div>
+          <p>By <strong>Stirling's approximation</strong>: log(n!) ≈ n·log n − n = Θ(n log n).</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">Simple bound:</span><span class="expr">log(n!) ≤ n·log n &nbsp;&nbsp;(trivially)</span></div>
+            <div class="eq-line"><span class="label">Lower bound:</span><span class="expr">log(n!) ≥ (n/2)·log(n/2) = <span class="highlight">Ω(n log n)</span></span></div>
+          </div>
+          <p><strong>Guess:</strong> T(n) ≤ c·n·log n</p>
+        `
+      },
+      {
+        label: 'Step 3 — Hypothesis',
+        title: 'Inductive setup',
+        html: `
+          <p><strong>Claim:</strong> T(n) ≤ c·n·log n</p>
+          <p><strong>Inductive hypothesis:</strong> T(n−1) ≤ c(n−1)·log(n−1)</p>
+          <p><strong>Note:</strong> log(n−1) ≤ log n, so we'll use that freely.</p>
+        `
+      },
+      {
+        label: 'Step 4 — Verify',
+        title: 'Prove T(n) ≤ cn log n',
+        html: `
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= T(n−1) + log n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="sub">c(n−1)·log(n−1)</span> + log n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr">c(n−1)·log n + log n &nbsp;&nbsp;← log(n−1) ≤ log n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">log n · (c(n−1) + 1)</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">cn·log n − (c−1)·log n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">cn·log n</span> &nbsp;&nbsp;← when c ≥ 1 ✓</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(n log n)</div>
+          </div>
+          <p>The sum of logarithms equals log(n!), which is Θ(n log n) by Stirling's approximation. This is the cost of <strong>building a heap by repeated insertion</strong>.</p>
+          <div class="info-box"><span class="icon">⭐</span>Fun fact: heapify (building in O(n)) is faster than repeated insertion — that's the insight behind heap construction!</div>
+        `
+      }
+    ]
+  },
+  {
+    id: 10, diff: 'hard',
+    recurrence: 'T(n) = 2T(√n) + log n',
+    algo: 'Special recursive structure',
+    answer: 'Θ(log n · log log n)',
+    steps: [
+      {
+        label: 'Step 1 — Understand',
+        title: 'An unusual recurrence!',
+        html: `
+          <p>The argument is <strong>√n</strong>, not n/2 or n−1. This looks very different — we need a <em>change of variables</em> to solve it.</p>
+          <div class="info-box"><span class="icon">💡</span>Key trick: substitute m = log n. Then √n = 2^(m/2), and we can transform this into a familiar recurrence!</div>
+        `
+      },
+      {
+        label: 'Step 2 — Change of Variables',
+        title: 'Let m = log n',
+        html: `
+          <p>Let <strong>m = log₂ n</strong>, so n = 2ᵐ. Define <strong>S(m) = T(2ᵐ) = T(n)</strong>.</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= 2T(√n) + log n</span></div>
+            <div class="eq-line"><span class="label">T(2ᵐ)</span><span class="expr">= 2T(2^(m/2)) + m</span></div>
+            <div class="eq-line"><span class="label">S(m)</span><span class="expr">= 2S(m/2) + m</span></div>
+          </div>
+          <p>We've seen this before! <span class="highlight">S(m) = 2S(m/2) + m</span> is exactly the <strong>merge sort recurrence</strong>!</p>
+        `
+      },
+      {
+        label: 'Step 3 — Solve the transformed recurrence',
+        title: 'Apply known result',
+        html: `
+          <p>From problem 5, we know:</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">S(m)</span><span class="expr">= Θ(m · log m)</span></div>
+          </div>
+          <p>Now substitute back: m = log n</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= S(log n) = Θ(log n · log(log n))</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 4 — Verify by induction',
+        title: 'Confirm with substitution',
+        html: `
+          <p><strong>Guess:</strong> T(n) ≤ c·log n · log(log n)</p>
+          <div class="math-block">
+            <div class="eq-line"><span class="label">T(n)</span><span class="expr">= 2T(√n) + log n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr">2·<span class="sub">c·(log n/2)·log(log n/2)</span> + log n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">c·log n · log(log n/2) + log n</span></div>
+            <div class="eq-line"><span class="label">=</span><span class="expr">c·log n·(log log n − 1) + log n</span></div>
+            <div class="eq-line"><span class="label">≤</span><span class="expr"><span class="highlight">c·log n·log log n</span> &nbsp;← for c ≥ 1 ✓</span></div>
+          </div>
+        `
+      },
+      {
+        label: 'Step 5 — Conclusion',
+        title: 'Final Answer',
+        html: `
+          <div class="result-box">
+            <div class="result-label">Time Complexity</div>
+            <div class="result-val">T(n) = Θ(log n · log log n)</div>
+          </div>
+          <p>The <strong>change of variables</strong> technique transforms an unusual recurrence (with √n) into a standard one. This is a powerful tool for recurrences that don't fit standard patterns.</p>
+          <div class="info-box"><span class="icon">🏆</span>You've completed all 10 problems! The substitution method, combined with clever guesses and algebraic tricks, can solve almost any recurrence.</div>
+        `
+      }
+    ]
+  }
+];
+
+let currentProb = 0;
+let currentStep = 0;
+
+function renderProblemList() {
+  const list = document.getElementById('problemList');
+  list.innerHTML = problems.map((p, i) => `
+    <button class="prob-btn ${p.diff} ${i === currentProb ? 'active' : ''}" onclick="goToProblem(${i})">
+      <span class="num">${p.id}</span>
+      <span class="diff">${p.diff}</span>
+    </button>
+  `).join('');
+}
+
+function renderProblem() {
+  const p = problems[currentProb];
+  document.getElementById('probTitle').textContent = `Problem ${p.id} of ${problems.length} — ${p.algo}`;
+  document.getElementById('probRecurrence').textContent = p.recurrence;
+  const badge = document.getElementById('diffBadge');
+  badge.textContent = p.diff;
+  badge.className = `diff-badge ${p.diff}`;
+  renderStep();
+  renderDots();
+  updateProgress();
+}
+
+function renderStep() {
+  const p = problems[currentProb];
+  const step = p.steps[currentStep];
+  const area = document.getElementById('stepsArea');
+  area.innerHTML = `
+    <div class="step visible">
+      <div class="step-label">${step.label}</div>
+      <h3>${step.title}</h3>
+      ${step.html}
+    </div>
+  `;
+  document.getElementById('stepCounter').textContent = `Step ${currentStep + 1} of ${p.steps.length}`;
+  document.getElementById('prevBtn').disabled = currentStep === 0 && currentProb === 0;
+  const nextBtn = document.getElementById('nextBtn');
+  const isLastStep = currentStep === p.steps.length - 1;
+  const isLastProb = currentProb === problems.length - 1;
+  if (isLastStep && isLastProb) {
+    nextBtn.textContent = '🎉 Finish';
+    nextBtn.className = 'btn btn-next-prob';
+  } else if (isLastStep) {
+    nextBtn.textContent = 'Next Problem →';
+    nextBtn.className = 'btn btn-next-prob';
+  } else {
+    nextBtn.textContent = 'Next Step →';
+    nextBtn.className = 'btn btn-primary';
+  }
+  nextBtn.disabled = false;
+}
+
+function renderDots() {
+  const p = problems[currentProb];
+  const dots = document.getElementById('stepDots');
+  dots.innerHTML = p.steps.map((_, i) => `
+    <div class="dot ${i === currentStep ? 'active' : i < currentStep ? 'done' : ''}" onclick="goToStep(${i})"></div>
+  `).join('');
+}
+
+function updateProgress() {
+  const total = problems.length * problems[0].steps.length;
+  const done = currentProb * problems[0].steps.length + currentStep;
+  document.getElementById('progressBar').style.width = `${(done / total) * 100}%`;
+}
+
+function nextStep() {
+  const p = problems[currentProb];
+  if (currentStep < p.steps.length - 1) {
+    currentStep++;
+    renderStep();
+    renderDots();
+    updateProgress();
+  } else if (currentProb < problems.length - 1) {
+    currentProb++;
+    currentStep = 0;
+    renderProblemList();
+    renderProblem();
+  } else {
+    showSummary();
+  }
+}
+
+function prevStep() {
+  if (currentStep > 0) {
+    currentStep--;
+  } else if (currentProb > 0) {
+    currentProb--;
+    currentStep = problems[currentProb].steps.length - 1;
+    renderProblemList();
+  }
+  renderProblem();
+}
+
+function goToStep(i) {
+  currentStep = i;
+  renderStep();
+  renderDots();
+  updateProgress();
+}
+
+function goToProblem(i) {
+  currentProb = i;
+  currentStep = 0;
+  renderProblemList();
+  renderProblem();
+  document.getElementById('mainCard').style.display = '';
+  document.getElementById('summaryCard').style.display = 'none';
+}
+
+function showSummary() {
+  document.getElementById('mainCard').style.display = 'none';
+  document.getElementById('summaryCard').style.display = '';
+  document.getElementById('progressBar').style.width = '100%';
+  const grid = document.getElementById('summaryGrid');
+  grid.innerHTML = problems.map(p => `
+    <div class="summary-item">
+      <div class="s-rec">${p.recurrence}</div>
+      <div class="s-ans">${p.answer}</div>
+    </div>
+  `).join('');
+}
+
+function restart() {
+  currentProb = 0;
+  currentStep = 0;
+  document.getElementById('mainCard').style.display = '';
+  document.getElementById('summaryCard').style.display = 'none';
+  renderProblemList();
+  renderProblem();
+}
+
+// Init
+renderProblemList();
+renderProblem();
+</script>
+</body>
+</html>
